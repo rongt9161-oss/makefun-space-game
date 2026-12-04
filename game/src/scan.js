@@ -20,7 +20,7 @@ export function nearestScannable(state) {
 }
 
 // How fast a scannable body itself moves: orbiters ride their orbit, the comet drifts.
-function targetVelocity(body) {
+export function targetVelocity(body) {
   if (body.orbit > 0) {
     return {
       x: -Math.sin(body.angle) * body.orbitSpeed * body.orbit,

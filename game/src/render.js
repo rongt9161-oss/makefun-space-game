@@ -658,7 +658,7 @@ export function createRenderer(canvas, rng) {
   }
 
   function drawOver(state, best) {
-    drawWorld(state, state.time);
+    drawWorld(state, state.time, false);
     ctx.fillStyle = 'rgba(4, 6, 15, 0.72)';
     ctx.fillRect(0, 0, w, h);
     const title = state.overReason === 'charted' ? 'SECTOR CHARTED' : state.overReason === 'hull' ? 'HULL BREACH' : 'EXPEDITION COMPLETE';

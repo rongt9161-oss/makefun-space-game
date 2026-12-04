@@ -83,15 +83,19 @@ function runGame() {
     let target = null;
     let bestD = 70;
     const bodies = [
-      ...state.planets.map((p) => ({ name: p.name, x: p.x, y: p.y, r: p.radius })),
-      ...state.stations.map((s) => ({ name: s.name, x: s.x, y: s.y, r: s.radius })),
-      ...state.anomalies.map((a) => ({ name: a.name, x: a.x, y: a.y, r: a.radius })),
+      ...state.planets.map((p) => ({ name: p.name, x: p.x, y: p.y, r: p.radius, body: p })),
+      ...state.stations.map((s) => ({ name: s.name, x: s.x, y: s.y, r: s.radius, body: s })),
+      ...state.anomalies.map((a) => ({ name: a.name, x: a.x, y: a.y, r: a.radius, body: a })),
     ];
     for (const b of bodies) {
       const d = Math.hypot(b.x - wx, b.y - wy) - b.r;
       if (d < bestD) { bestD = d; target = b; }
     }
-    state.ship.autopilot = target ? { x: target.x, y: target.y, name: target.name } : { x: wx, y: wy, name: 'waypoint' };
+    // Keep the body itself, not just where it was: planets keep orbiting, and the
+    // autopilot tracks the live position until arrival.
+    state.ship.autopilot = target
+      ? { x: target.x, y: target.y, name: target.name, body: target.body }
+      : { x: wx, y: wy, name: 'waypoint' };
     state.ship.target = state.ship.autopilot;
     announce(`Course set: ${state.ship.autopilot.name}.`);
   }
@@ -129,7 +133,10 @@ function runGame() {
         accumulator -= STEP;
         state.events.length = 0;
         const keys = input.read();
-        if (state.ship.autopilot && (keys.thrust || keys.turn !== 0)) state.ship.autopilot = null;
+        if (state.ship.autopilot && (keys.thrust || keys.turn !== 0)) {
+          state.ship.autopilot = null;
+          state.ship.target = null;
+        }
         if (state.ship.autopilot) autopilotShip(state, STEP);
         else thrustShip(state, STEP, keys);
         moveShip(state, STEP);

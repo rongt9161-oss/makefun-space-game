@@ -18,7 +18,7 @@ function surveyPilot(state) {
       const d = Math.hypot(s.x - state.ship.x, s.y - state.ship.y);
       if (d < best) { best = d; depot = s; }
     }
-    state.ship.autopilot = { x: depot.x, y: depot.y, name: depot.name };
+    state.ship.autopilot = { x: depot.x, y: depot.y, name: depot.name, body: depot };
     state.ship.target = depot;
     return { scan: false, brake: false };
   }
@@ -31,7 +31,7 @@ function surveyPilot(state) {
     state.ship.target = near.body;
     return { scan: true, brake: false };
   }
-  state.ship.autopilot = { x: near.body.x, y: near.body.y, name: near.body.name };
+  state.ship.autopilot = { x: near.body.x, y: near.body.y, name: near.body.name, body: near.body };
   state.ship.target = near.body;
   return { scan: false, brake: false };
 }

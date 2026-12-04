@@ -1,6 +1,7 @@
 // The ship. One job: thrust, drift, steer, brake, dock and collide — the feel of flying.
-import { RIFT, RIFT_FUEL_COST, ASTEROID_HIT, REFUEL, SHIP, WORLD } from './config.js';
+import { RIFT, RIFT_FUEL_COST, ASTEROID_HIT, REFUEL, SCAN, SHIP, WORLD } from './config.js';
 import { STAR } from './world.js';
+import { targetVelocity } from './scan.js';
 import { addLog } from './log.js';
 
 export function thrustShip(state, dt, input) {
@@ -28,25 +29,40 @@ export function thrustShip(state, dt, input) {
   }
 }
 
-// Steer toward the autopilot point, thrust when the nose is close to the course, and ease
-// off as the ship closes in, so it arrives slow enough to scan.
+// Steer to the autopilot goal and arrive there. The goal is a live body — a planet
+// that keeps orbiting, the drifting comet, a station — or a fixed waypoint. The ship
+// flies a velocity that rides the body's own motion and shrinks with distance, so it
+// slows into scan range instead of circling the point where the body used to be.
 export function autopilotShip(state, dt) {
   const ship = state.ship;
   const goal = ship.autopilot;
   if (!goal) return;
+  if (goal.body) { goal.x = goal.body.x; goal.y = goal.body.y; }
   const dx = goal.x - ship.x;
   const dy = goal.y - ship.y;
   const dist = Math.hypot(dx, dy);
-  if (dist < 26) { ship.autopilot = null; ship.target = null; return; }
-  const want = Math.atan2(dy, dx);
+  const tv = goal.body ? targetVelocity(goal.body) : { x: 0, y: 0 };
+  const rel = Math.hypot(ship.vx - tv.x, ship.vy - tv.y);
+  const scannable = goal.body && (state.planets.includes(goal.body) || state.anomalies.includes(goal.body));
+  const reach = goal.body ? goal.body.radius + (scannable ? SCAN.range : 70) : 26;
+  const relMax = goal.body ? (scannable ? 60 : 35) : 60;
+  if (dist < reach && rel < relMax) { ship.autopilot = null; ship.target = null; return; }
+  const ux = dist > 0 ? dx / dist : 0;
+  const uy = dist > 0 ? dy / dist : 0;
+  const approach = Math.min(240, dist * 0.5);
+  const dvx = tv.x + ux * approach;
+  const dvy = tv.y + uy * approach;
+  const ax = dvx - ship.vx;
+  const ay = dvy - ship.vy;
+  const want = Math.atan2(ay, ax);
   let diff = want - ship.angle;
   while (diff > Math.PI) diff -= Math.PI * 2;
   while (diff < -Math.PI) diff += Math.PI * 2;
   ship.angle += Math.max(-SHIP.turn * dt, Math.min(SHIP.turn * dt, diff));
   const speed = Math.hypot(ship.vx, ship.vy);
-  const cruise = Math.min(SHIP.maxSpeed, 30 + dist * 0.35);
-  if (speed > cruise) {
-    const drop = Math.min(speed - cruise, SHIP.brake * dt);
+  const wantSpeed = Math.hypot(dvx, dvy);
+  if (speed > wantSpeed + 30) {
+    const drop = Math.min(speed - wantSpeed, SHIP.brake * dt);
     ship.vx -= (ship.vx / speed) * drop;
     ship.vy -= (ship.vy / speed) * drop;
   } else if (Math.abs(diff) < 0.6 && state.fuel > 0) {
@@ -54,6 +70,11 @@ export function autopilotShip(state, dt) {
     ship.vy += Math.sin(ship.angle) * SHIP.accel * dt;
     state.fuel = Math.max(0, state.fuel - SHIP.fuelBurn * dt);
     state.events.push('thrust');
+  }
+  const capped = Math.hypot(ship.vx, ship.vy);
+  if (capped > SHIP.maxSpeed) {
+    ship.vx = (ship.vx / capped) * SHIP.maxSpeed;
+    ship.vy = (ship.vy / capped) * SHIP.maxSpeed;
   }
 }
 
