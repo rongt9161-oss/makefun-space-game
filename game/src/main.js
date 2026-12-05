@@ -2,8 +2,9 @@
 // (several in a slow frame, none in a fast one), and the renderer paints what is there. The game
 // moves between four screens: title, play, paused and game over.
 //
-// ?seed=N fixes the sector. ?shot=start|play|end (with &seed=N) stages that scene instead of
-// running the loop, paints it twice and sets window.__shotReady for a screenshot.
+// ?seed=N fixes the sector. ?shot=cover|play|start|end (with &seed=N) stages that scene
+// instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
+// The cover and play scenes hunt for the richest frame of a real flight (see shots.js).
 import { SEED_DEFAULT, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, resetWorld, stepSector } from './world.js';

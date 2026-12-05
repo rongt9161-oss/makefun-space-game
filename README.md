@@ -41,8 +41,9 @@ No build step, no network: open `game/index.html` in desktop Chrome, or serve it
 node serve.ts   # http://localhost:8080
 ```
 
-`?seed=N` fixes the sector; `?shot=start|play|end&seed=1` stages the screenshot scenes
-(they play the real rules forward from a fresh sector).
+`?seed=N` fixes the sector; `?shot=cover|play|start|end&seed=N` stages the screenshot
+scenes (they play the real rules forward from a fresh sector, and the two play scenes
+hunt for the richest frame of the flight).
 
 ## Layout
 

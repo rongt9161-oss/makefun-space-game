@@ -355,6 +355,27 @@ export function createRenderer(canvas, rng) {
     }
   }
 
+  function drawCourseLine(state) {
+    // The set course, drawn faintly: a route on the chart is the decision the game is
+    // about, and a flight frame should show where the ship is going, not just where it is.
+    const target = state.ship.target;
+    if (!target) return;
+    const d = Math.hypot(target.x - state.ship.x, target.y - state.ship.y);
+    if (d < 56 || d > 1500) return;
+    ctx.strokeStyle = 'rgba(127, 212, 255, 0.38)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([7, 9]);
+    ctx.beginPath();
+    ctx.moveTo(state.ship.x, state.ship.y);
+    ctx.lineTo(target.x, target.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(127, 212, 255, 0.65)';
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, 10, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   function drawShip(state, time) {
     const ship = state.ship;
     const thrusting = state.events.includes('thrust');
@@ -602,6 +623,7 @@ export function createRenderer(canvas, rng) {
     for (const s of state.stations) drawStation(s, time, labels);
     for (const a of state.anomalies) drawAnomaly(a, time, labels);
     for (const p of state.planets) drawPlanet(p, time, labels);
+    drawCourseLine(state);
     drawShip(state, time);
     drawScanRing(state, time);
     drawFloats(state);
@@ -612,14 +634,14 @@ export function createRenderer(canvas, rng) {
   function drawTitle(state, best) {
     drawWorld(state, state.time, false);
     const scrim = ctx.createRadialGradient(w / 2, 250, 40, w / 2, 250, 520);
-    scrim.addColorStop(0, 'rgba(4, 6, 15, 0.82)');
+    scrim.addColorStop(0, 'rgba(4, 6, 15, 0.52)');
     scrim.addColorStop(1, 'rgba(4, 6, 15, 0)');
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, w, h);
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, 'rgba(4, 6, 15, 0.55)');
-    g.addColorStop(0.55, 'rgba(4, 6, 15, 0.72)');
-    g.addColorStop(1, 'rgba(4, 6, 15, 0.92)');
+    g.addColorStop(0, 'rgba(4, 6, 15, 0.34)');
+    g.addColorStop(0.55, 'rgba(4, 6, 15, 0.46)');
+    g.addColorStop(1, 'rgba(4, 6, 15, 0.7)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.textAlign = 'center';
